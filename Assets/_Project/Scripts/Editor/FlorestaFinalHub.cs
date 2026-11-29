@@ -48,7 +48,8 @@ namespace SlimeHunter.EditorTools
             FlorestaFinalRei.Build();
             FlorestaFinalTutorial.Build();
             FlorestaFinalTitulo.Build();   // precisa do spawn do tutorial e do chão das áreas
-            FlorestaFinalCutscenes.Build(); // por último: liga o ovo Novo Jogo e o Rei às cutscenes
+            FlorestaFinalCutscenes.Build(); // liga o ovo Novo Jogo e o Rei às cutscenes
+            FlorestaFinalAtmosfera.Build();  // por último: luz, neblina, pós e partículas (portais/totens já existem)
         }
 
         [MenuItem("Slime Hunter/Floresta Final/Construir Hub")]

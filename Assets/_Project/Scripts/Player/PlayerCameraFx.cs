@@ -62,12 +62,20 @@ namespace SlimeHunter.Player
         {
             if (motor.IsSlamming || speed < minLandSpeed) return; // o slam tem tremida própria
             CameraShake.Self(Vector3.down * Mathf.Min(maxLandForce, speed * landForcePerSpeed), CameraShake.Shape.Bump);
+            Fx.Play(Fx.Id.LandPuff, transform.position, Quaternion.identity, null, transform.lossyScale.y);
         }
 
-        void OnDashed() => CameraShake.Self(-transform.forward * dashForce, CameraShake.Shape.Recoil);
+        void OnDashed()
+        {
+            CameraShake.Self(-transform.forward * dashForce, CameraShake.Shape.Recoil);
+            Fx.Play(Fx.Id.DashPuff, transform.position + Vector3.up * 0.3f * transform.lossyScale.y, transform.rotation, null, transform.lossyScale.y);
+        }
 
-        void OnSlam(Vector3 center, float damage) =>
+        void OnSlam(Vector3 center, float damage)
+        {
             CameraShake.Self(Vector3.down * (slamForce + damage * slamForcePerDamage), CameraShake.Shape.Explosion);
+            Fx.Play(Fx.Id.SlamRing, transform.position, Quaternion.identity, null, Mathf.Max(0.6f, transform.lossyScale.y));
+        }
 
         void OnDamaged(float bars, Vector3 dir)
         {

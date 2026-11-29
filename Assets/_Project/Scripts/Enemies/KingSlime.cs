@@ -252,6 +252,7 @@ namespace SlimeHunter.Enemies
             }
             rb.AddForce(-transform.forward * 1.5f, ForceMode.VelocityChange); // golfada
             CameraShake.At(origin, shakeVomit, 6f, 25f, CameraShake.Shape.Recoil);
+            Fx.Play(Fx.Id.GooSplash, origin, Quaternion.LookRotation(dir), new Color(0.55f, 1f, 0.25f), 2f);
         }
 
         Vector3 AimDirection(Vector3 origin)
@@ -293,6 +294,7 @@ namespace SlimeHunter.Enemies
             }
             KingGooSplash.Burst(ground, explodeRadius, spots, puddlePrefab, 12);
             CameraShake.At(transform.position, shakeExplode, explodeRadius, 30f, CameraShake.Shape.Explosion);
+            Fx.Play(Fx.Id.KingExplosion, ground, Quaternion.identity, new Color(0.55f, 1f, 0.25f), explodeRadius / 5f);
             rb.AddForce(Vector3.up * 4f, ForceMode.VelocityChange);
         }
 
@@ -340,6 +342,7 @@ namespace SlimeHunter.Enemies
             }
             KingGooPuddle.SpawnAt(puddlePrefab, transform.position + Vector3.up, 1.8f);
             CameraShake.At(transform.position, shakeCrush, crushRadius * transform.lossyScale.x + 3f, 30f, CameraShake.Shape.Bump);
+            Fx.Play(Fx.Id.SlamRing, transform.position + Vector3.down * 2.2f, Quaternion.identity, new Color(0.55f, 1f, 0.25f), 3f);
             SetPlayerCollision(true); // de volta ao normal: a física desencosta os dois se ele caiu em cima
             LastCrushLanding = transform.position;
         }

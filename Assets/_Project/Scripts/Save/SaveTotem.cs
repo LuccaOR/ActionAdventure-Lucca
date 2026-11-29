@@ -79,6 +79,7 @@ namespace SlimeHunter.Save
             SaveCount++;
             savedAt = Time.time;
             CameraShake.Self(Vector3.down * 0.15f, CameraShake.Shape.Bump);
+            Fx.Play(Fx.Id.SaveSparkle, crystal != null ? crystal.position : transform.position + Vector3.up * 1.9f, Quaternion.identity, activeColor);
         }
 
         void Animate()

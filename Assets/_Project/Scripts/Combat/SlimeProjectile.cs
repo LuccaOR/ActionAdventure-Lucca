@@ -90,6 +90,9 @@ namespace SlimeHunter.Combat
 
             if (impactEffectPrefab != null)
                 Instantiate(impactEffectPrefab, point, Quaternion.LookRotation(normal));
+            else
+                Fx.Play(Fx.Id.GooSplash, point, Quaternion.LookRotation(normal),
+                        Fx.ColorOf(GetComponentInChildren<Renderer>(), new Color(0.5f, 1f, 0.5f)), Mathf.Clamp(transform.lossyScale.x * 2.5f, 0.6f, 2f));
 
             Destroy(gameObject);
         }

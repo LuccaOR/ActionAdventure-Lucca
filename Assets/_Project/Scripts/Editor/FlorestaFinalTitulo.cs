@@ -124,6 +124,7 @@ namespace SlimeHunter.EditorTools
             AddLight(p, "Luz do Letreiro", T + new Vector3(0f, 6f, 6f), new Color(0.6f, 1f, 0.5f), 4f, 14f);
             AddLight(p, "Luz da Clareira", T + new Vector3(0f, 8f, -2f), new Color(1f, 0.9f, 0.75f), 3f, 26f);
 
+            StyleTitleTexts();
             ControlsBoard(p, T + new Vector3(-8.5f, 0f, -3.5f), T + new Vector3(0f, 0f, -8f));
 
             var tutorialSpawn = GameObject.Find(FlorestaFinalTutorial.SpawnName);
@@ -132,6 +133,35 @@ namespace SlimeHunter.EditorTools
             Egg(p, "Ovo Sair", T + new Vector3(5f, 0f, 3.5f), TitleEgg.Choice.Quit, "Sair", new Color(1f, 0.45f, 0.4f), null);
 
             return Marker(p, SpawnName, T + new Vector3(0f, 0.1f, -8f), Vector3.forward);
+        }
+
+        /// <summary>
+        /// Letreiro legível contra o céu claro: verde mais forte + sombra escura atrás (cópia do texto deslocada).
+        /// Pode rodar de novo na cena já construída (não mexe na hierarquia do resto).
+        /// </summary>
+        public static void StyleTitleTexts()
+        {
+            Style(GameObject.Find("Letreiro SLIME SLIME HUNTER"), new Color(0.38f, 0.95f, 0.28f), 0.07f);
+            Style(GameObject.Find("Letreiro subtitulo"), Color.white, 0.035f);
+        }
+
+        static void Style(GameObject go, Color color, float offset)
+        {
+            if (go == null) return;
+            var tm = go.GetComponent<TextMesh>();
+            tm.color = color;
+            go.GetComponent<MeshRenderer>().sortingOrder = 1;
+            var old = go.transform.Find("Sombra");
+            if (old != null) Object.DestroyImmediate(old.gameObject);
+            var sh = new GameObject("Sombra");
+            sh.transform.SetParent(go.transform, false);
+            sh.transform.localPosition = new Vector3(offset, -offset, 0.05f) / Mathf.Max(0.001f, go.transform.lossyScale.x);
+            var s = sh.AddComponent<TextMesh>();
+            s.font = tm.font; s.text = tm.text; s.fontSize = tm.fontSize; s.characterSize = tm.characterSize;
+            s.anchor = tm.anchor; s.alignment = tm.alignment; s.color = new Color(0.03f, 0.12f, 0.05f, 0.9f);
+            var r = sh.GetComponent<MeshRenderer>();
+            r.sharedMaterial = go.GetComponent<MeshRenderer>().sharedMaterial;
+            r.sortingOrder = 0;
         }
 
         static void Egg(Transform p, string name, Vector3 pos, TitleEgg.Choice choice, string label, Color color, Transform target)

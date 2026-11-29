@@ -36,6 +36,8 @@ namespace SlimeHunter.Combat
         float groundY;
         bool isPuddle;
         bool absorbed;
+        Color bodyColor = new Color(0.5f, 1f, 0.5f);
+        ParticleSystem stream;
 
         public bool CanBeAbsorbed => isPuddle && !absorbed;
         public float AbsorbDuration => absorbDuration;
@@ -72,6 +74,8 @@ namespace SlimeHunter.Combat
             foreach (var c in colliders) c.isTrigger = true;
 
             puddleScale = Vector3.Scale(aliveScale, puddleScaleMultiplier);
+            bodyColor = Fx.ColorOf(GetComponentInChildren<Renderer>(), new Color(0.5f, 1f, 0.5f));
+            Fx.Play(Fx.Id.DeathSplash, new Vector3(b0.center.x, groundY + 0.1f, b0.center.z), Quaternion.identity, bodyColor, Mathf.Max(0.7f, b0.size.x));
             StartCoroutine(BecomePuddle());
         }
 
@@ -112,6 +116,12 @@ namespace SlimeHunter.Combat
         public void OnAbsorbProgress(float progress01, Transform absorber)
         {
             if (!CanBeAbsorbed) return;
+            // Gotas voando até o protagonista (uma corrente por absorção).
+            if (stream == null && absorber != null)
+            {
+                Vector3 to = absorber.position + Vector3.up * 0.5f * absorber.lossyScale.y - transform.position;
+                stream = Fx.Play(Fx.Id.AbsorbStream, transform.position, Quaternion.LookRotation(to.sqrMagnitude > 0.01f ? to : Vector3.up), bodyColor);
+            }
             // Encolhe e treme enquanto é sugado.
             float shrink = Mathf.Lerp(1f, 0.15f, progress01);
             float wobble = 1f + Mathf.Sin(Time.time * 40f) * 0.06f * progress01;
@@ -120,12 +130,14 @@ namespace SlimeHunter.Combat
 
         public void OnAbsorbCancelled()
         {
+            if (stream != null) { stream.Stop(true, ParticleSystemStopBehavior.StopEmitting); stream = null; }
             if (!absorbed) transform.localScale = puddleScale;
         }
 
         public AbsorbReward CompleteAbsorb()
         {
             absorbed = true;
+            if (stream != null) { stream.Stop(true, ParticleSystemStopBehavior.StopEmitting); stream = null; }
             onAbsorbed.Invoke();
             Destroy(gameObject);
             return new AbsorbReward(sizeReward);

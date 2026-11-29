@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb5e4dde9245ba343a35ae51ae3db467, type: 3}
+  m_Name: FxLibrary
+  m_EditorClassIdentifier: Assembly-CSharp::SlimeHunter.Core.FxLibrary
+  prefabs:
+  - {fileID: 7552839592150297452, guid: 7f63af622373301428264de73f9b0669, type: 3}
+  - {fileID: 3561016053580828836, guid: 86645e2a9250235458a65ccae1382bfa, type: 3}
+  - {fileID: 5737784068378517725, guid: 8aeb0f2bd00b06e43bf596d1c2d2a0b8, type: 3}
+  - {fileID: 4107061018877079255, guid: 1784451b482d52646bc8292053a9f100, type: 3}
+  - {fileID: 3972660502340505871, guid: 2e77cf8c67a56d1419e2867a33e3a966, type: 3}
+  - {fileID: 7555390642898675775, guid: 226c095be271bd64a9d3e3562376a6bb, type: 3}
+  - {fileID: 8719546087618218661, guid: 3839a63f354166243b97d52b688dccee, type: 3}
+  - {fileID: 994604716787894010, guid: 8749a2fbd3e62fa44adfc15cfb4cd395, type: 3}
