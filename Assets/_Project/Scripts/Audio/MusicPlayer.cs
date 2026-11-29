@@ -80,6 +80,8 @@ namespace SlimeHunter.Audio
         public static void SetOverride(MusicTrack track)
         {
             if (!Application.isPlaying) return;
+            // Ao fechar a cena o Rei se desliga e pede "None": não recriar o player só para isso.
+            if (instance == null && track == MusicTrack.None) return;
             Get().overrideTrack = track;
         }
 

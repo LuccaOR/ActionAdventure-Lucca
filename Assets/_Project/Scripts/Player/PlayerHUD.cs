@@ -649,6 +649,7 @@ namespace SlimeHunter.Player
 
         void Paint(Renderer r, Color c, float emission)
         {
+            if (mpb == null) mpb = new MaterialPropertyBlock(); // recarga de domínio no Play zera campos não serializados
             r.GetPropertyBlock(mpb);
             mpb.SetColor(BaseColorId, c);
             mpb.SetColor(EmissionId, c * emission);
