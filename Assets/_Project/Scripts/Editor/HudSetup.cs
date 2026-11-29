@@ -33,6 +33,7 @@ namespace SlimeHunter.EditorTools
             PlayerSetup.SetRef(hud, "gooMaterial", Goo());
             PlayerSetup.SetRef(hud, "glowMaterial", Glow());
             PlayerSetup.SetRef(hud, "shadeMaterial", Shade());
+            Balloon();
             // Layout do corpo (canto inferior da visão, FOV 80): grava no prefab os valores atuais.
             var so = new SerializedObject(hud);
             so.FindProperty("bodyAnchor").vector3Value = new Vector3(-0.6f, -0.39f, 0.62f);
@@ -70,6 +71,23 @@ namespace SlimeHunter.EditorTools
             var m = Load("M_HUD_Sombra", "Universal Render Pipeline/Unlit");
             Transparent(m);
             m.SetColor("_BaseColor", new Color(0f, 0f, 0f, 0.6f));
+            EditorUtility.SetDirty(m);
+            return m;
+        }
+
+        /// <summary>Fundo branco dos balões de fala (Resources/M_Balao, carregado em runtime pelo SpeechBubble).</summary>
+        public static Material Balloon()
+        {
+            const string path = "Assets/_Project/Resources/M_Balao.mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m == null)
+            {
+                if (!AssetDatabase.IsValidFolder("Assets/_Project/Resources")) AssetDatabase.CreateFolder("Assets/_Project", "Resources");
+                m = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
+                AssetDatabase.CreateAsset(m, path);
+            }
+            Transparent(m);
+            m.SetColor("_BaseColor", new Color(1f, 1f, 1f, 0.92f));
             EditorUtility.SetDirty(m);
             return m;
         }

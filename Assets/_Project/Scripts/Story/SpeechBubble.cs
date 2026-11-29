@@ -62,8 +62,9 @@ namespace SlimeHunter.Story
             plateGo.transform.SetParent(transform, false);
             plateGo.transform.localPosition = new Vector3(0f, 0f, 0.02f);
             var pr = plateGo.GetComponent<MeshRenderer>();
-            var shader = Shader.Find("Sprites/Default");
-            pr.sharedMaterial = new Material(shader) { color = new Color(1f, 1f, 1f, 0.92f) };
+            // Material em Resources (garante o shader no build); Sprites/Default só como reserva no Editor.
+            var mat = Resources.Load<Material>("M_Balao");
+            pr.sharedMaterial = mat != null ? mat : new Material(Shader.Find("Sprites/Default")) { color = new Color(1f, 1f, 1f, 0.92f) };
             pr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             plate = plateGo.transform;
 
