@@ -77,6 +77,9 @@ namespace SlimeHunter.Enemies
         bool crushLanded;
         int shedsDone;
         bool engaged;
+        bool roared;
+
+        protected override void OnSpotted() { } // o Rei tem fala própria ao começar a luta
 
         public Attack CurrentAttack => current;
         public Attack LastAttack => last;
@@ -123,7 +126,17 @@ namespace SlimeHunter.Enemies
 
         protected override void TickChase()
         {
-            if (!engaged) { engaged = true; PlayerHUD.SetBoss(health, bossName); }
+            if (!engaged)
+            {
+                engaged = true;
+                PlayerHUD.SetBoss(health, bossName);
+                Story.SpeechBubble.Say(transform, "BLOOORP!! GLUNB GLUNB GLUNB!", 2.8f, 0.6f);
+            }
+            if (IsPhase2 && !roared)
+            {
+                roared = true;
+                Story.SpeechBubble.Say(transform, "GRRRLUUUB!!!", 2.2f, 0.5f);
+            }
             Vector3 to = FlatToPlayer();
             float dist = to.magnitude;
             Face(to);

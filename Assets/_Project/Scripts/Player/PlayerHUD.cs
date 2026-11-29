@@ -69,6 +69,7 @@ namespace SlimeHunter.Player
         {
             hint = null;
             hintUntil = 0f;
+            hintPriority = 0;
             fadeStart = float.NegativeInfinity;
             fadeDuration = 1f;
             areaTitle = areaSubtitle = null;
@@ -95,11 +96,19 @@ namespace SlimeHunter.Player
         }
 
         /// <summary>Dica no balão de pensamento por alguns instantes (puzzles chamam enquanto o jogador está perto).</summary>
-        public static void ShowHint(string text, float seconds = 0.25f)
+        public static void ShowHint(string text, float seconds = 0.25f) => ShowHint(text, seconds, 0);
+
+        /// <param name="priority">Dica de prioridade maior não é coberta pelas menores enquanto durar
+        /// (ex.: a fala depois da cutscene não some sob a dica da área do tutorial).</param>
+        public static void ShowHint(string text, float seconds, int priority)
         {
+            if (Time.time < hintUntil && priority < hintPriority) return;
             hint = text;
             hintUntil = Time.time + seconds;
+            hintPriority = priority;
         }
+
+        static int hintPriority;
 
         /// <summary>Barra de vida flutuando sobre o chefe (null esconde).</summary>
         public static void SetBoss(Health health, string name)

@@ -23,6 +23,10 @@ namespace SlimeHunter.Combat
         [SerializeField] Behaviour[] disableOnDeath;
         [Tooltip("0 = a poça fica até ser absorvida.")]
         [SerializeField] float despawnAfter = 0f;
+        [Tooltip("Chamado quando o protagonista termina de absorver (ex.: Rei Slime → cutscene final).")]
+        [SerializeField] UnityEngine.Events.UnityEvent onAbsorbed = new UnityEngine.Events.UnityEvent();
+
+        public UnityEngine.Events.UnityEvent OnAbsorbed => onAbsorbed;
 
         Health health;
         Collider[] colliders;
@@ -122,6 +126,7 @@ namespace SlimeHunter.Combat
         public AbsorbReward CompleteAbsorb()
         {
             absorbed = true;
+            onAbsorbed.Invoke();
             Destroy(gameObject);
             return new AbsorbReward(sizeReward);
         }

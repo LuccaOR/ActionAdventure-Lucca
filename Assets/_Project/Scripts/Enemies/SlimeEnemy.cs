@@ -152,8 +152,20 @@ namespace SlimeHunter.Enemies
             TryHop(to, 0.6f);
         }
 
+        static readonly string[] SpotLines = { "Blorp!", "BLORP!", "Glub?!", "Blorp blorp!", "Grrlub!" };
+        float lastShout = float.NegativeInfinity;
+
+        /// <summary>Notou o jogador: grita uma onomatopeia (com intervalo, para não virar spam).</summary>
+        protected virtual void OnSpotted()
+        {
+            if (Time.time - lastShout < 8f) return;
+            lastShout = Time.time;
+            Story.SpeechBubble.Say(transform, SpotLines[Random.Range(0, SpotLines.Length)], 1.4f, Random.Range(1.05f, 1.35f));
+        }
+
         protected void Enter(State next)
         {
+            if (state == State.Idle && next == State.Chase) OnSpotted();
             state = next;
             stateStart = Time.time;
         }
