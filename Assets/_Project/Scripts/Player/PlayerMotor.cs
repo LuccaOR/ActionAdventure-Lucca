@@ -140,6 +140,19 @@ namespace SlimeHunter.Player
         /// <summary>Multiplicador de velocidade (ex.: mais lento enquanto absorve).</summary>
         public float SpeedMultiplier { get; set; } = 1f;
 
+        float slowFactor = 1f, slowUntil = float.NegativeInfinity;
+
+        /// <summary>Lentidão temporária (ex.: gosma do Rei no chão). Vale o efeito mais forte ativo.</summary>
+        public void ApplySlow(float factor, float seconds)
+        {
+            if (Time.time >= slowUntil) slowFactor = 1f;
+            slowFactor = Mathf.Min(slowFactor, Mathf.Clamp01(factor));
+            slowUntil = Mathf.Max(slowUntil, Time.time + seconds);
+        }
+
+        public bool IsSlowed => Time.time < slowUntil;
+        float SlowMultiplier => Time.time < slowUntil ? slowFactor : 1f;
+
         void Awake()
         {
             controller = GetComponent<CharacterController>();
@@ -245,7 +258,7 @@ namespace SlimeHunter.Player
             else
             {
                 Vector3 wish = WishDirection();
-                Vector3 target = wish * (moveSpeed * SpeedMultiplier * SizeSpeed);
+                Vector3 target = wish * (moveSpeed * SpeedMultiplier * SizeSpeed * SlowMultiplier);
                 float accel;
                 if (isGrounded || hopAirborne)
                     accel = wish.sqrMagnitude > 0.01f ? groundAcceleration : groundDeceleration;

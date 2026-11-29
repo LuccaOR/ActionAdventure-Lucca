@@ -194,11 +194,16 @@ namespace SlimeHunter.EditorTools
         static GameObject KingSlime(Transform p, Vector3 pos)
         {
             int enemyLayer = LayerMask.NameToLayer("Enemy");
-            var go = new GameObject("ReiSlime (provisorio)");
+            var go = new GameObject("ReiSlime");
             go.layer = enemyLayer;
             go.transform.SetParent(p, false);
-            go.transform.position = pos + Vector3.up * 2.2f;
+            go.transform.position = pos + Vector3.up * 2.45f;
             go.AddComponent<SphereCollider>().radius = 2.4f;
+            var rb = go.AddComponent<Rigidbody>();
+            rb.mass = 20f;
+            rb.constraints = RigidbodyConstraints.FreezeRotation;
+            rb.interpolation = RigidbodyInterpolation.Interpolate;
+            rb.collisionDetectionMode = CollisionDetectionMode.Continuous;
 
             // Corpo: icosaedro do ProBuilder (raio 0.5) na escala do corpo antigo.
             var body = ShapeGenerator.GenerateIcosahedron(PivotLocation.Center, 0.5f, 2);
@@ -234,18 +239,80 @@ namespace SlimeHunter.EditorTools
             }
 
             SetFloat(go.AddComponent<Health>(), "maxHealth", 400f);
-            var placeholder = go.AddComponent<KingSlimePlaceholder>();
-            SetRef(placeholder, "body", body.transform);
+            var (projectile, puddle) = EnsureKingPrefabs();
+            var ai = go.AddComponent<SlimeHunter.Enemies.KingSlime>();
+            var aso = new SerializedObject(ai);
+            aso.FindProperty("body").objectReferenceValue = body.transform;
+            aso.FindProperty("projectilePrefab").objectReferenceValue = projectile;
+            aso.FindProperty("puddlePrefab").objectReferenceValue = puddle;
+            aso.FindProperty("gooOrbPrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabDir + "/GooOrb.prefab");
+            aso.FindProperty("sightMask").intValue = ~LayerMask.GetMask("Enemy", "Player");
+            aso.FindProperty("hopInterval").floatValue = 1.1f;   // saltos pesados e lentos
+            aso.FindProperty("hopSpeed").floatValue = 5f;
+            aso.FindProperty("hopUp").floatValue = 4f;
+            aso.FindProperty("wanderRadius").floatValue = 0f;
+            aso.FindProperty("airStretch").vector3Value = new Vector3(0.9f, 1.12f, 0.9f);
+            aso.FindProperty("squashSpeed").floatValue = 8f;
+            aso.ApplyModifiedPropertiesWithoutUndo();
             var absorb = go.AddComponent<AbsorbableSlime>();
             var so = new SerializedObject(absorb);
             var off = so.FindProperty("disableOnDeath");
             off.arraySize = 1;
-            off.GetArrayElementAtIndex(0).objectReferenceValue = placeholder;
+            off.GetArrayElementAtIndex(0).objectReferenceValue = ai;
             so.FindProperty("sizeReward").floatValue = 2f;
             so.FindProperty("absorbDuration").floatValue = 3f;
             so.ApplyModifiedPropertiesWithoutUndo();
             go.transform.rotation = Quaternion.LookRotation(Vector3.back); // olha para quem chega
             return go;
+        }
+
+        /// <summary>(Re)cria os prefabs do Rei: a gosma do chão e o projétil do vômito (que deixa gosma onde cai).</summary>
+        static (SlimeProjectile, KingGooPuddle) EnsureKingPrefabs()
+        {
+            var gooMat = Mat("M_KingGoo", new Color(0.45f, 0.8f, 0.2f));
+            var projMat = Mat("M_KingGooProjetil", new Color(0.55f, 0.95f, 0.25f));
+
+            // Gosma no chão: disco achatado + bolhas (sem colisão; o script checa a distância do jogador).
+            var puddleGo = new GameObject("KingGoo");
+            var disk = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            disk.name = "Gosma";
+            Object.DestroyImmediate(disk.GetComponent<Collider>());
+            disk.transform.SetParent(puddleGo.transform, false);
+            disk.transform.localScale = new Vector3(2.6f, 0.03f, 2.6f);   // raio 1.3 = 'radius' do script
+            disk.GetComponent<MeshRenderer>().sharedMaterial = gooMat;
+            disk.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            for (int i = 0; i < 4; i++)
+            {
+                var bubble = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                bubble.name = "Bolha";
+                Object.DestroyImmediate(bubble.GetComponent<Collider>());
+                bubble.transform.SetParent(puddleGo.transform, false);
+                float a = i * 1.7f;
+                bubble.transform.localPosition = new Vector3(Mathf.Cos(a) * 0.6f, 0.05f, Mathf.Sin(a) * 0.6f);
+                bubble.transform.localScale = new Vector3(0.35f, 0.15f, 0.35f) * (0.7f + i * 0.15f);
+                bubble.GetComponent<MeshRenderer>().sharedMaterial = projMat;
+            }
+            var pud = puddleGo.AddComponent<KingGooPuddle>();
+            SetFloat(pud, "spawnChance", 0.35f); // impactos de projétil: só ~1 em 3 vira poça (SpawnAt força 100%)
+            var puddlePrefab = PrefabUtility.SaveAsPrefabAsset(puddleGo, PrefabDir + "/KingGoo.prefab").GetComponent<KingGooPuddle>();
+            Object.DestroyImmediate(puddleGo);
+
+            // Projétil do vômito: gosma maior, atravessa slimes, deixa poça onde cai.
+            var proj = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            proj.name = "KingGooProjectile";
+            Object.DestroyImmediate(proj.GetComponent<Collider>());
+            proj.transform.localScale = Vector3.one * 0.65f;
+            proj.GetComponent<MeshRenderer>().sharedMaterial = projMat;
+            proj.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            var sp = proj.AddComponent<SlimeProjectile>();
+            var pso = new SerializedObject(sp);
+            pso.FindProperty("radius").floatValue = 0.3f;
+            pso.FindProperty("hitMask").intValue = ~LayerMask.GetMask("Enemy");
+            pso.FindProperty("impactEffectPrefab").objectReferenceValue = puddlePrefab.gameObject;
+            pso.ApplyModifiedPropertiesWithoutUndo();
+            var projPrefab = PrefabUtility.SaveAsPrefabAsset(proj, PrefabDir + "/KingGooProjectile.prefab").GetComponent<SlimeProjectile>();
+            Object.DestroyImmediate(proj);
+            return (projPrefab, puddlePrefab);
         }
 
         // ---------- Gameplay ----------
@@ -255,7 +322,7 @@ namespace SlimeHunter.EditorTools
             Banner(p, C, Radius, "Sala do Rei Slime", "Salão das Raízes", Height);
             Checkpoint(p, arrival.position + Vector3.up, new Vector3(4f, 2f, 3f));
             Hint(p, C + new Vector3(0f, 1.5f, -11f), new Vector3(10f, 3f, 4f),
-                "(Provisório) O Rei ainda não ataca: os 3 ataques do GDD vêm na tarefa do chefe.");
+                "O Rei infla antes de atacar: vômito (de longe), explosão (de perto) ou salto para esmagar. Use o Dash! Fuja da gosma verde no chão.");
 
             // Portal de volta ao hub (azul), ao lado da chegada: liga quando o Rei cai.
             var back = new GameObject("PortalDeVolta");

@@ -51,6 +51,8 @@ namespace SlimeHunter.Player
             areaTitle = areaSubtitle = null;
             areaStart = float.NegativeInfinity;
             areaDuration = 3f;
+            bossHealth = null;
+            bossName = null;
         }
 
         /// <summary>Nome da área em letras grandes no topo da tela (entra e some com fade).</summary>
@@ -117,6 +119,7 @@ namespace SlimeHunter.Player
             bool canAbsorb = absorb != null && absorb.Available != null;
             Fill(new Rect(c.x - 3, c.y - 3, 6, 6), canAbsorb ? GrowColor : Color.white);
 
+            DrawBoss(w);
             DrawSize(new Vector2(24, h - 70));
             DrawLives(new Vector2(24, h - 118));
             if (motor != null) Bar(new Rect(24, h - 30, 120, 8), motor.DashReady01, DashColor);
@@ -203,6 +206,28 @@ namespace SlimeHunter.Player
 
             if (Cursor.lockState != CursorLockMode.Locked && (controller == null || !controller.IsGameOver))
                 GUI.Label(new Rect(0, c.y - 20, w, 40), "Clique para jogar", centerLabel);
+        }
+
+        // ---------- Barra do chefe ----------
+
+        static Core.Health bossHealth;
+        static string bossName;
+
+        /// <summary>Mostra a barra de vida do chefe no topo da tela (null esconde).</summary>
+        public static void SetBoss(Core.Health health, string name)
+        {
+            bossHealth = health;
+            bossName = name;
+        }
+
+        void DrawBoss(float w)
+        {
+            if (bossHealth == null || bossHealth.IsDead) return;
+            float bw = Mathf.Min(560f, w * 0.6f);
+            var r = new Rect((w - bw) * 0.5f, 34f, bw, 14f);
+            ShadowLabel(new Rect(0, 8, w, 26), bossName, centerLabel);
+            Fill(new Rect(r.x - 2, r.y - 2, r.width + 4, r.height + 4), new Color(0f, 0f, 0f, 0.6f));
+            Fill(new Rect(r.x, r.y, r.width * bossHealth.Normalized, r.height), new Color(0.45f, 0.85f, 0.3f));
         }
 
         void DrawSize(Vector2 pos)

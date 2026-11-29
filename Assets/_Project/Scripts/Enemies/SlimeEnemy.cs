@@ -171,7 +171,7 @@ namespace SlimeHunter.Enemies
             }
         }
 
-        public void ApplyKnockback(Vector3 velocityChange)
+        public virtual void ApplyKnockback(Vector3 velocityChange)
         {
             if (health.IsDead) return;
             rb.AddForce(velocityChange, ForceMode.VelocityChange);
