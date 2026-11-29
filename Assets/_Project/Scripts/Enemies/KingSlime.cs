@@ -1,4 +1,5 @@
 using SlimeHunter.Combat;
+using SlimeHunter.Core;
 using SlimeHunter.Player;
 using UnityEngine;
 
@@ -64,6 +65,11 @@ namespace SlimeHunter.Enemies
         [SerializeField] int orbsPerShed = 2;
         [SerializeField] string bossName = "Rei Slime";
 
+        [Header("Tremida de câmera (Cinemachine Impulse)")]
+        [SerializeField] float shakeVomit = 0.12f;
+        [SerializeField] float shakeExplode = 0.7f;
+        [SerializeField] float shakeCrush = 0.8f;
+
         Attack current = Attack.None, last = Attack.None;
         int wavesFired;
         float nextWave;
@@ -97,7 +103,11 @@ namespace SlimeHunter.Enemies
             base.OnDisable();
             PlayerHUD.SetBoss(null, null); // morreu (AbsorbableSlime desliga este componente) ou saiu da cena
             SetPlayerCollision(true);      // se morreu no meio do salto
-            if (health != null && health.IsDead) ClearGoo();
+            if (health != null && health.IsDead)
+            {
+                ClearGoo();
+                CameraShake.At(transform.position, 0.9f, 15f, 30f, CameraShake.Shape.Rumble); // desaba
+            }
         }
 
         /// <summary>Morreu: a gosma que ele deixou some do chão, e o vômito ainda no ar não deixa gosma nova.</summary>
@@ -228,6 +238,7 @@ namespace SlimeHunter.Enemies
                 p.Launch(d * projectileSpeed, projectileDamage, gameObject);
             }
             rb.AddForce(-transform.forward * 1.5f, ForceMode.VelocityChange); // golfada
+            CameraShake.At(origin, shakeVomit, 6f, 25f, CameraShake.Shape.Recoil);
         }
 
         Vector3 AimDirection(Vector3 origin)
@@ -268,6 +279,7 @@ namespace SlimeHunter.Enemies
                 spots[i] = ground + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * Random.Range(4f, explodeRadius - 0.5f);
             }
             KingGooSplash.Burst(ground, explodeRadius, spots, puddlePrefab, 12);
+            CameraShake.At(transform.position, shakeExplode, explodeRadius, 30f, CameraShake.Shape.Explosion);
             rb.AddForce(Vector3.up * 4f, ForceMode.VelocityChange);
         }
 
@@ -314,6 +326,7 @@ namespace SlimeHunter.Enemies
                 }
             }
             KingGooPuddle.SpawnAt(puddlePrefab, transform.position + Vector3.up, 1.8f);
+            CameraShake.At(transform.position, shakeCrush, crushRadius * transform.lossyScale.x + 3f, 30f, CameraShake.Shape.Bump);
             SetPlayerCollision(true); // de volta ao normal: a física desencosta os dois se ele caiu em cima
             LastCrushLanding = transform.position;
         }

@@ -134,6 +134,7 @@ namespace SlimeHunter.EditorTools
             root.AddComponent<PlayerInventory>();
             root.AddComponent<PlayerController>();
             root.AddComponent<PlayerHUD>();
+            CinemachineSetup.Setup(root);
 
             return Save(root, "Player");
         }

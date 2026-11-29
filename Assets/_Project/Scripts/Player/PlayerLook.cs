@@ -1,3 +1,4 @@
+using Unity.Cinemachine;
 using UnityEngine;
 
 namespace SlimeHunter.Player
@@ -12,6 +13,8 @@ namespace SlimeHunter.Player
     {
         [SerializeField] Transform cameraPivot;
         [SerializeField] Camera playerCamera;
+        [Tooltip("Câmera virtual do Cinemachine (filha do pivô). Se existir, o FOV é aplicado nela; o CinemachineBrain copia para a Camera.")]
+        [SerializeField] CinemachineCamera virtualCamera;
 
         [Header("Sensibilidade")]
         [Tooltip("Graus por pixel de mouse.")]
@@ -39,6 +42,7 @@ namespace SlimeHunter.Player
         Vector3 pivotBaseLocalPos;
 
         public Camera Camera => playerCamera;
+        public CinemachineCamera VirtualCamera => virtualCamera;
         public float Pitch => pitch;
 
         void Awake()
@@ -46,6 +50,7 @@ namespace SlimeHunter.Player
             input = GetComponent<PlayerInputReader>();
             motor = GetComponent<PlayerMotor>();
             if (playerCamera == null) playerCamera = GetComponentInChildren<Camera>();
+            if (virtualCamera == null) virtualCamera = GetComponentInChildren<CinemachineCamera>(true);
             if (cameraPivot == null && playerCamera != null) cameraPivot = playerCamera.transform.parent;
             pivotBaseLocalPos = cameraPivot.localPosition;
         }
@@ -63,7 +68,7 @@ namespace SlimeHunter.Player
         void Start()
         {
             SetCursorLocked(true);
-            if (playerCamera != null) playerCamera.fieldOfView = baseFov;
+            Fov = baseFov;
         }
 
         void Update()
@@ -79,14 +84,27 @@ namespace SlimeHunter.Player
                 cameraPivot.localRotation = Quaternion.Euler(pitch, 0f, 0f);
             }
 
-            if (playerCamera != null)
-            {
-                float targetFov = baseFov + (motor != null && motor.IsDashing ? dashFovBoost : 0f);
-                playerCamera.fieldOfView = Mathf.Lerp(playerCamera.fieldOfView, targetFov, 1f - Mathf.Exp(-fovLerpSpeed * Time.deltaTime));
-            }
+            float targetFov = baseFov + (motor != null && motor.IsDashing ? dashFovBoost : 0f);
+            Fov = Mathf.Lerp(Fov, targetFov, 1f - Mathf.Exp(-fovLerpSpeed * Time.deltaTime));
 
             dip = Mathf.SmoothDamp(dip, 0f, ref dipVelocity, dipRecoverTime);
             cameraPivot.localPosition = pivotBaseLocalPos + Vector3.down * dip;
+        }
+
+        /// <summary>FOV atual: na câmera virtual quando há Cinemachine, senão direto na Camera.</summary>
+        public float Fov
+        {
+            get => virtualCamera != null ? virtualCamera.Lens.FieldOfView : (playerCamera != null ? playerCamera.fieldOfView : baseFov);
+            set
+            {
+                if (virtualCamera != null)
+                {
+                    var lens = virtualCamera.Lens;
+                    lens.FieldOfView = value;
+                    virtualCamera.Lens = lens;
+                }
+                else if (playerCamera != null) playerCamera.fieldOfView = value;
+            }
         }
 
         void HandleCursor()
