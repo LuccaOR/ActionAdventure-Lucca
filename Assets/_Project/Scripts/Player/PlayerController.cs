@@ -69,6 +69,12 @@ namespace SlimeHunter.Player
             checkpointRotation = rotation;
         }
 
+        public Vector3 CheckpointPosition => checkpointPosition;
+        public Quaternion CheckpointRotation => checkpointRotation;
+
+        /// <summary>Save: vidas salvas (1..max).</summary>
+        public void RestoreLives(int lives) => Lives = Mathf.Clamp(lives, 1, maxLives);
+
         /// <summary>Volta ao último checkpoint sem perder vida (ex.: rede de segurança ao cair do mapa).</summary>
         public void ReturnToCheckpoint() => motor.Teleport(checkpointPosition, checkpointRotation);
 

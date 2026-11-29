@@ -101,6 +101,23 @@ namespace SlimeHunter.Puzzles
             }
         }
 
+        public IEnumerable<int> InsertedSlots => inserted;
+
+        /// <summary>Save: chaves já encaixadas e portão aberto/fechado, sem animar nem disparar evento.</summary>
+        public void RestoreState(IEnumerable<int> slotsIn, bool open)
+        {
+            inserted.Clear();
+            for (int i = 0; i < slots.Length; i++) Paint(i, EmptySocket);
+            foreach (int i in slotsIn)
+            {
+                if (i < 0 || i >= slots.Length) continue;
+                inserted.Add(i);
+                Paint(i, slots[i].litColor);
+            }
+            IsOpen = open;
+            transform.localPosition = open ? closedPos + openOffset : closedPos;
+        }
+
         void Paint(int i, Color c)
         {
             var r = slots[i].socket;

@@ -34,6 +34,7 @@ namespace SlimeHunter.Puzzles
         }
 
         public void Activate() => IsActive = true;
+        public void RestoreActive(bool active) => IsActive = active;
 
         void Update()
         {

@@ -33,6 +33,19 @@ namespace SlimeHunter.World
             foreach (var e in enemies) if (e != null) e.Died -= OnEnemyDied;
         }
 
+        /// <summary>
+        /// Save: o grupo já foi limpo (sem evento: o que ele liga é restaurado por conta própria) ou recontar
+        /// os vivos depois que o save removeu os inimigos mortos.
+        /// </summary>
+        public void RestoreState(bool cleared)
+        {
+            if (cleared) { IsCleared = true; return; }
+            alive = 0;
+            foreach (var e in enemies)
+                if (e != null && !e.IsDead && e.gameObject.activeInHierarchy) alive++;
+            if (alive <= 0) Clear();
+        }
+
         void OnEnemyDied()
         {
             alive--;

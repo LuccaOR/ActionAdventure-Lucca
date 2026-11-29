@@ -29,6 +29,13 @@ namespace SlimeHunter.Puzzles
             transform.localPosition = Vector3.MoveTowards(transform.localPosition, target, speed * Time.deltaTime);
         }
 
+        /// <summary>Save: põe a porta direto no estado salvo, sem animar.</summary>
+        public void RestoreOpen(bool open)
+        {
+            IsOpen = open;
+            transform.localPosition = open ? closedPos + openOffset : closedPos;
+        }
+
         public void Open() => IsOpen = true;
         public void Close() => IsOpen = false;
         public void Toggle() => IsOpen = !IsOpen;

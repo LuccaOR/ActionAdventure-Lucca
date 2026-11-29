@@ -47,6 +47,13 @@ namespace SlimeHunter.World
             if (!string.IsNullOrEmpty(activatedMessage)) PlayerHUD.ShowHint(activatedMessage, 3f);
         }
 
+        /// <summary>Save: liga/desliga sem mensagem.</summary>
+        public void RestoreActive(bool active)
+        {
+            IsActive = active;
+            Paint();
+        }
+
         void Update()
         {
             if (visual != null && IsActive) visual.transform.Rotate(0f, 0f, spinSpeed * Time.deltaTime, Space.Self);

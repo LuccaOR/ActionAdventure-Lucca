@@ -30,6 +30,10 @@ namespace SlimeHunter.Interaction
         Renderer[] renderers;
 
         public bool IsAvailable => trigger != null && trigger.enabled;
+        /// <summary>Some para sempre ao ser pego (o save lembra). Os que reaparecem não entram no save.</summary>
+        public bool IsPermanent => respawnSeconds <= 0f;
+        public string ItemId => itemId;
+        public Kind ItemKind => kind;
 
         void Reset() => GetComponent<Collider>().isTrigger = true;
 

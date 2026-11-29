@@ -75,6 +75,16 @@ namespace SlimeHunter.Puzzles
             }
         }
 
+        public bool Latches => latch;
+
+        /// <summary>Save: placa já pressionada (só faz sentido com latch), sem disparar o evento de novo.</summary>
+        public void RestorePressed()
+        {
+            IsPressed = true;
+            SetColor(pressedColor);
+            if (plate != null) plate.localPosition = plateUp + Vector3.down * pressDepth;
+        }
+
         void SetColor(Color c)
         {
             if (plateRenderer == null) return;

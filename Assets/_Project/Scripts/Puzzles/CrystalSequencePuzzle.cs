@@ -51,6 +51,14 @@ namespace SlimeHunter.Puzzles
             PlayerHUD.ShowHint("Ordem errada! Veja as runas no chão.", 2f);
         }
 
+        /// <summary>Save: já resolvido, sem dica nem evento.</summary>
+        public void RestoreSolved()
+        {
+            IsSolved = true;
+            progress = order.Length;
+            foreach (var c in order) if (c != null) c.SetSolved();
+        }
+
         void Solve()
         {
             IsSolved = true;

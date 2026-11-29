@@ -122,6 +122,15 @@ namespace SlimeHunter.Player
             Set(startSize);
         }
 
+        /// <summary>Save: tamanho exato (escala visual pula direto, sem crescer na frente do jogador).</summary>
+        public void RestoreSize(float bars)
+        {
+            IsDepleted = false;
+            Set(Mathf.Clamp(bars, 0.1f, maxSize));
+            visualScale = ScaleFor(Current);
+            transform.localScale = Vector3.one * visualScale;
+        }
+
         public void SetInvulnerableFor(float seconds) => invulnerableUntil = Time.time + seconds;
 
         void Deplete()

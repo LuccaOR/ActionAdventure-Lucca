@@ -47,6 +47,7 @@ namespace SlimeHunter.EditorTools
             FlorestaFinalLago.Build();
             FlorestaFinalRei.Build();
             FlorestaFinalTutorial.Build();
+            FlorestaFinalTitulo.Build();   // por último: precisa do spawn do tutorial e do chão das áreas
         }
 
         [MenuItem("Slime Hunter/Floresta Final/Construir Hub")]
@@ -428,8 +429,9 @@ namespace SlimeHunter.EditorTools
             GameObject player = existing != null ? existing.gameObject
                 : (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(PrefabDir + "/Player.prefab"));
             player.name = "Player";
-            // O jogo começa no tutorial (se ele já existe na cena); senão, na chegada do hub.
-            var spawn = GameObject.Find(FlorestaFinalTutorial.SpawnName);
+            // O jogo começa na Clareira do Título; sem ela, no tutorial; sem os dois, na chegada do hub.
+            var spawn = GameObject.Find(FlorestaFinalTitulo.SpawnName);
+            if (spawn == null) spawn = GameObject.Find(FlorestaFinalTutorial.SpawnName);
             Transform at = spawn != null ? spawn.transform : arrival;
             player.transform.SetPositionAndRotation(at.position, at.rotation);
         }
