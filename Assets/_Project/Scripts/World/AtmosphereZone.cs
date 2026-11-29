@@ -20,6 +20,9 @@ namespace SlimeHunter.World
         [SerializeField] Color groundAmbient = new Color(0.3f, 0.3f, 0.25f);
         [SerializeField] Color sunColor = new Color(1f, 0.95f, 0.85f);
         [SerializeField] float sunIntensity = 1.2f;
+        [Header("Som")]
+        [SerializeField] Audio.MusicTrack music = Audio.MusicTrack.Hub;
+        [SerializeField] Audio.Ambience ambience = Audio.Ambience.Wind;
 
         static readonly List<AtmosphereZone> zones = new List<AtmosphereZone>();
         static AtmosphereZone current;
@@ -70,6 +73,7 @@ namespace SlimeHunter.World
             }
             current = best != null ? best : fallback;
             if (current == null) return;
+            Audio.MusicPlayer.Request(current.music, current.ambience);
 
             if (sun == null) sun = RenderSettings.sun != null ? RenderSettings.sun : FindMainLight();
             float k = snap ? 1f : 1f - Mathf.Exp(-1.6f * Time.deltaTime);

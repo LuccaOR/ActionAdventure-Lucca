@@ -75,6 +75,7 @@ namespace SlimeHunter.Combat
 
             puddleScale = Vector3.Scale(aliveScale, puddleScaleMultiplier);
             bodyColor = Fx.ColorOf(GetComponentInChildren<Renderer>(), new Color(0.5f, 1f, 0.5f));
+            Audio.SlimeAudio.Play(Audio.SlimeAudio.Sfx.Splat, b0.center, 1f, Mathf.Clamp(1.2f - b0.size.y * 0.1f, 0.5f, 1.2f));
             Fx.Play(Fx.Id.DeathSplash, new Vector3(b0.center.x, groundY + 0.1f, b0.center.z), Quaternion.identity, bodyColor, Mathf.Max(0.7f, b0.size.x));
             StartCoroutine(BecomePuddle());
         }

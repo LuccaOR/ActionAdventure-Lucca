@@ -49,6 +49,7 @@ namespace SlimeHunter.Enemies
         {
             float dist = toPlayer.magnitude;
             lungeDir = dist > 0.01f ? toPlayer / dist : transform.forward;
+            Audio.SlimeAudio.Play(Audio.SlimeAudio.Sfx.Jump, transform.position, 0.9f, 0.8f);
 
             // Arco balístico: velocidade horizontal para cair em cima do jogador.
             float g = Mathf.Abs(Physics.gravity.y) * (1f + extraGravity);

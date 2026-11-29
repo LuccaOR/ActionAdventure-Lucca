@@ -248,6 +248,7 @@ namespace SlimeHunter.EditorTools
             SetActors(cut, actors.gameObject, cams.gameObject);
             var so = new SerializedObject(cut);
             so.FindProperty("returnControl").boolValue = false;
+            so.FindProperty("music").intValue = (int)Audio.MusicTrack.Ending;
             so.ApplyModifiedPropertiesWithoutUndo();
             var actions = g.gameObject.AddComponent<StoryActions>();
             UnityEventTools.AddPersistentListener(cut.OnFinished, actions.ReturnToTitle);

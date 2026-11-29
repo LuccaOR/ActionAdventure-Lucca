@@ -23,6 +23,8 @@ namespace SlimeHunter.Story
         [Tooltip("Devolve o controle ao jogador no fim (false no final do jogo: a cena recarrega).")]
         [SerializeField] bool returnControl = true;
         [SerializeField] UnityEvent onFinished = new UnityEvent();
+        [Tooltip("Música por cima da área durante a cutscene (None = a da área).")]
+        [SerializeField] Audio.MusicTrack music = Audio.MusicTrack.None;
 
         PlayableDirector director;
         PlayerController player;
@@ -66,6 +68,7 @@ namespace SlimeHunter.Story
                 SetPlayerControl(false);
             }
             SetActors(true);
+            if (music != Audio.MusicTrack.None) Audio.MusicPlayer.SetOverride(music);
             playing = true;
             Current = this;
             TimesPlayed++;
@@ -94,6 +97,7 @@ namespace SlimeHunter.Story
             playing = false;
             if (Current == this) Current = null;
             SetActors(false);
+            if (music != Audio.MusicTrack.None && returnControl) Audio.MusicPlayer.SetOverride(Audio.MusicTrack.None);
             if (player != null && returnControl) SetPlayerControl(true);
             onFinished.Invoke();
         }

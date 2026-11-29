@@ -174,6 +174,7 @@ namespace SlimeHunter.Enemies
 
         protected virtual void OnDamaged(float amount, Vector3 dir)
         {
+            Audio.SlimeAudio.Play(Audio.SlimeAudio.Sfx.EnemyHit, transform.position, 0.7f, Mathf.Clamp(1.3f - transform.lossyScale.y * 0.15f, 0.6f, 1.3f));
             if (health.IsDead) return;
             if (state == State.Idle) Enter(State.Chase); // levou tiro: vai atrás do jogador
             if (state == State.Windup || state == State.Chase)

@@ -17,6 +17,8 @@ Shader "SlimeHunter/Toon"
         _SpecStrength ("Brilho Especular", Range(0, 1)) = 0.15
         _WindStrength ("Vento (folhagem)", Range(0, 0.6)) = 0
         _WindSpeed ("Velocidade do Vento", Range(0, 4)) = 1.3
+        _WindBase ("Vento: quanto a base mexe", Range(0, 1)) = 0.5
+        _WindHeight ("Vento: ganho pela altura", Range(0, 5)) = 0.5
         // Compatibilidade com materiais que vieram do Lit (o Inspector não mostra).
         [HideInInspector] _Smoothness ("Smoothness", Float) = 0.5
         [HideInInspector] _Metallic ("Metallic", Float) = 0
@@ -44,6 +46,8 @@ Shader "SlimeHunter/Toon"
             half _SpecStrength;
             half _WindStrength;
             half _WindSpeed;
+            half _WindBase;
+            half _WindHeight;
             half _Smoothness;
             half _Metallic;
             half _Cutoff;

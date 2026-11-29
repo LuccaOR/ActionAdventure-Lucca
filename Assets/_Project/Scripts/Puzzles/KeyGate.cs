@@ -92,9 +92,11 @@ namespace SlimeHunter.Puzzles
                 inserted.Add(i);
                 Paint(i, slots[i].litColor);
             }
+            Audio.SlimeAudio.Play(Audio.SlimeAudio.Sfx.Confirm, transform.position, 1f);
 
             if (inserted.Count >= slots.Length)
             {
+                Audio.SlimeAudio.Play(Audio.SlimeAudio.Sfx.Door, transform.position, 1f, 0.7f);
                 IsOpen = true;
                 PlayerHUD.ShowHint("O portão se abre... GLUUUNB!", 3f);
                 onOpened.Invoke();

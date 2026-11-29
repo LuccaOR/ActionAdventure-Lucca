@@ -64,6 +64,7 @@ namespace SlimeHunter.World
 
             cooldownUntil = Time.time + 1f;
             player.GetComponent<PlayerMotor>().Teleport(target.position, target.rotation);
+            Audio.SlimeAudio.Play(Audio.SlimeAudio.Sfx.Portal, null, 0.9f);
             var controller = player.GetComponent<PlayerController>();
             if (controller != null) controller.SetCheckpoint(target.position, target.rotation);
             PlayerHUD.Fade(0.6f);

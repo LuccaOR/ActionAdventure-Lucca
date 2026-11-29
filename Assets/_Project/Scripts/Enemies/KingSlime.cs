@@ -106,6 +106,7 @@ namespace SlimeHunter.Enemies
             base.OnDisable();
             PlayerHUD.SetBoss(null, null); // morreu (AbsorbableSlime desliga este componente) ou saiu da cena
             SetPlayerCollision(true);      // se morreu no meio do salto
+            if (engaged) Audio.MusicPlayer.SetOverride(Audio.MusicTrack.None); // morreu ou saiu: volta a música da área
             if (health != null && health.IsDead)
             {
                 ClearGoo();
@@ -131,10 +132,13 @@ namespace SlimeHunter.Enemies
                 engaged = true;
                 PlayerHUD.SetBoss(health, bossName);
                 Story.SpeechBubble.Say(transform, "BLOOORP!! GLUNB GLUNB GLUNB!", 2.8f, 0.6f);
+                Audio.SlimeAudio.Play(Audio.SlimeAudio.Sfx.Roar, transform.position, 1f, 0.9f);
+                Audio.MusicPlayer.SetOverride(Audio.MusicTrack.Boss);
             }
             if (IsPhase2 && !roared)
             {
                 roared = true;
+                Audio.SlimeAudio.Play(Audio.SlimeAudio.Sfx.Roar, transform.position, 1f, 0.75f);
                 Story.SpeechBubble.Say(transform, "GRRRLUUUB!!!", 2.2f, 0.5f);
             }
             Vector3 to = FlatToPlayer();
@@ -252,6 +256,7 @@ namespace SlimeHunter.Enemies
             }
             rb.AddForce(-transform.forward * 1.5f, ForceMode.VelocityChange); // golfada
             CameraShake.At(origin, shakeVomit, 6f, 25f, CameraShake.Shape.Recoil);
+            Audio.SlimeAudio.Play(Audio.SlimeAudio.Sfx.Spit, origin, 1f, 0.6f);
             Fx.Play(Fx.Id.GooSplash, origin, Quaternion.LookRotation(dir), new Color(0.55f, 1f, 0.25f), 2f);
         }
 
@@ -294,6 +299,7 @@ namespace SlimeHunter.Enemies
             }
             KingGooSplash.Burst(ground, explodeRadius, spots, puddlePrefab, 12);
             CameraShake.At(transform.position, shakeExplode, explodeRadius, 30f, CameraShake.Shape.Explosion);
+            Audio.SlimeAudio.Play(Audio.SlimeAudio.Sfx.Explosion, transform.position, 1f, 0.8f);
             Fx.Play(Fx.Id.KingExplosion, ground, Quaternion.identity, new Color(0.55f, 1f, 0.25f), explodeRadius / 5f);
             rb.AddForce(Vector3.up * 4f, ForceMode.VelocityChange);
         }
@@ -342,6 +348,7 @@ namespace SlimeHunter.Enemies
             }
             KingGooPuddle.SpawnAt(puddlePrefab, transform.position + Vector3.up, 1.8f);
             CameraShake.At(transform.position, shakeCrush, crushRadius * transform.lossyScale.x + 3f, 30f, CameraShake.Shape.Bump);
+            Audio.SlimeAudio.Play(Audio.SlimeAudio.Sfx.Slam, transform.position, 1f, 0.6f);
             Fx.Play(Fx.Id.SlamRing, transform.position + Vector3.down * 2.2f, Quaternion.identity, new Color(0.55f, 1f, 0.25f), 3f);
             SetPlayerCollision(true); // de volta ao normal: a física desencosta os dois se ele caiu em cima
             LastCrushLanding = transform.position;

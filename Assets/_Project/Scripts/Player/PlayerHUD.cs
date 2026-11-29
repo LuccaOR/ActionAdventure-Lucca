@@ -134,6 +134,10 @@ namespace SlimeHunter.Player
         // ---------- Objetos ----------
 
         Transform body;
+        Transform[] lips;
+        Vector3[] lipScales;
+        // Mola do corpo: >0 amassa (pouso/saltinho), <0 estica (pulo/dash); recuo do tiro.
+        float bounce, bounceVel, recoil;
         readonly List<Renderer> sizeCores = new List<Renderer>();
         readonly List<Renderer> lifeCores = new List<Renderer>();
         Renderer dashCore;
@@ -190,6 +194,56 @@ namespace SlimeHunter.Player
             Build();
         }
 
+        void OnEnable()
+        {
+            if (motor != null)
+            {
+                motor.Hopped += OnHop;
+                motor.Landed += OnLand;
+                motor.Jumped += OnJump;
+                motor.Dashed += OnDash;
+            }
+            if (shooter != null) shooter.Fired += OnFired;
+        }
+
+        void OnDisable()
+        {
+            if (motor != null)
+            {
+                motor.Hopped -= OnHop;
+                motor.Landed -= OnLand;
+                motor.Jumped -= OnJump;
+                motor.Dashed -= OnDash;
+            }
+            if (shooter != null) shooter.Fired -= OnFired;
+        }
+
+        void OnHop() => bounceVel += 2.5f;
+        void OnLand(float speed) => bounceVel += Mathf.Clamp(speed * 0.5f, 1.5f, 9f);
+        void OnJump(bool air) => bounceVel -= air ? 4f : 5f;
+        void OnDash() => bounceVel -= 6f;
+        void OnFired(bool charged) => recoil = charged ? 1.6f : 0.7f;
+
+        /// <summary>Mola do corpo em primeira pessoa (o slime quica, amassa, estica, recua e treme).</summary>
+        void AnimateBody(float dt)
+        {
+            const float k = 140f, damp = 11f;
+            bounceVel += (-k * bounce - damp * bounceVel) * dt;
+            bounce += bounceVel * dt;
+            bounce = Mathf.Clamp(bounce, -0.6f, 0.6f);
+            recoil = Mathf.MoveTowards(recoil, 0f, dt * 6f);
+            Vector3 shake = Vector3.zero;
+            if (shooter != null && shooter.IsCharging)
+                shake = new Vector3(Mathf.Sin(Time.time * 53f), Mathf.Sin(Time.time * 61f), 0f) * 0.006f * shooter.Charge01;
+            body.localPosition = new Vector3(0f, -bounce * 0.05f, -recoil * 0.035f) + shake;
+            if (lips != null)
+                for (int i = 0; i < lips.Length; i++)
+                    lips[i].localScale = new Vector3(lipScales[i].x * (1f + bounce * 0.3f), lipScales[i].y * (1f - bounce * 0.45f), lipScales[i].z * (1f + bounce * 0.2f));
+        }
+
+        /// <summary>Para testes: quanto o corpo está amassado/esticado agora.</summary>
+        public float BodyBounce => bounce;
+
         void OnDestroy()
         {
             // Os objetos do mundo não são filhos do jogador.
@@ -223,6 +277,8 @@ namespace SlimeHunter.Player
             lip.transform.localRotation = Quaternion.Euler(0f, 0f, 8f);
             var lip2 = Prim(PrimitiveType.Sphere, "Gosma do Corpo (direita)", body, keysAnchor + new Vector3(-0.05f, -0.08f, 0.06f), new Vector3(0.32f, 0.12f, 0.22f), gooMaterial);
             lip2.transform.localRotation = Quaternion.Euler(0f, 0f, -8f);
+            lips = new[] { lip.transform, lip2.transform };
+            lipScales = new[] { lip.transform.localScale, lip2.transform.localScale };
 
             int bars = Mathf.CeilToInt(size != null ? size.Max : 5f);
             for (int i = 0; i < bars; i++)
@@ -329,6 +385,7 @@ namespace SlimeHunter.Player
 
             bool gameOver = controller != null && controller.IsGameOver;
             UpdateBody();
+            AnimateBody(Mathf.Min(Time.deltaTime, 0.05f));
             UpdateAim(gameOver);
             UpdatePrompt(gameOver);
             UpdateBubble(gameOver);

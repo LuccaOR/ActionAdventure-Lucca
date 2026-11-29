@@ -61,11 +61,13 @@ namespace SlimeHunter.Interaction
                     var inv = player.GetComponent<PlayerInventory>();
                     if (inv == null) return;
                     inv.Add(itemId, amount, displayName);
+                    Audio.SlimeAudio.Play(Audio.SlimeAudio.Sfx.Pickup, transform.position, 1f);
                     break;
                 case Kind.Size:
                     var s = player.GetComponent<PlayerSize>();
                     if (s == null || s.Current >= s.Max) return;
                     s.Grow(sizeAmount);
+                    Audio.SlimeAudio.Play(Audio.SlimeAudio.Sfx.Absorb, transform.position, 0.6f, 1.4f);
                     break;
             }
 

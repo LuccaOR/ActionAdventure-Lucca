@@ -70,6 +70,7 @@ namespace SlimeHunter.Save
         {
             if (player == null) return;
             touchedAt = Time.time;
+            if (Available) Audio.SlimeAudio.Play(Audio.SlimeAudio.Sfx.Confirm, null, 0.9f);
             switch (choice)
             {
                 case Choice.NewGame:

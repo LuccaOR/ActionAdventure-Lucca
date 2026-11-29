@@ -49,6 +49,7 @@ namespace SlimeHunter.EditorTools
             FlorestaFinalTutorial.Build();
             FlorestaFinalTitulo.Build();   // precisa do spawn do tutorial e do chão das áreas
             FlorestaFinalCutscenes.Build(); // liga o ovo Novo Jogo e o Rei às cutscenes
+            FlorestaFinalCenario.Build();    // decoração e animações do cenário
             FlorestaFinalAtmosfera.Build();  // por último: luz, neblina, pós e partículas (portais/totens já existem)
         }
 

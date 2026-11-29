@@ -84,6 +84,7 @@ namespace SlimeHunter.Enemies
                 Vector3 d = Quaternion.AngleAxis(yaw, Vector3.up) * dir;
                 SlimeProjectile p = Instantiate(projectilePrefab, origin, Quaternion.LookRotation(d));
                 p.Launch(d * projectileSpeed, damage, gameObject);
+                Audio.SlimeAudio.Play(Audio.SlimeAudio.Sfx.Spit, origin, 0.9f);
             }
             ShotsFired++;
 

@@ -76,6 +76,7 @@ namespace SlimeHunter.Save
             var at = SpawnPoint;
             player.SetCheckpoint(at.position, at.rotation);
             SaveGame.Save(player, Key);
+            Audio.SlimeAudio.Play(Audio.SlimeAudio.Sfx.Save, transform.position, 1f);
             SaveCount++;
             savedAt = Time.time;
             CameraShake.Self(Vector3.down * 0.15f, CameraShake.Shape.Bump);

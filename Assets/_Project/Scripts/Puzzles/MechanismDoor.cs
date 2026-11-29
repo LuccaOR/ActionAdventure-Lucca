@@ -36,8 +36,10 @@ namespace SlimeHunter.Puzzles
             transform.localPosition = open ? closedPos + openOffset : closedPos;
         }
 
-        public void Open() => IsOpen = true;
-        public void Close() => IsOpen = false;
-        public void Toggle() => IsOpen = !IsOpen;
+        public void Open() { if (!IsOpen) Rumble(); IsOpen = true; }
+        public void Close() { if (IsOpen) Rumble(); IsOpen = false; }
+        public void Toggle() { Rumble(); IsOpen = !IsOpen; }
+
+        void Rumble() => Audio.SlimeAudio.Play(Audio.SlimeAudio.Sfx.Door, transform.position, 1f);
     }
 }

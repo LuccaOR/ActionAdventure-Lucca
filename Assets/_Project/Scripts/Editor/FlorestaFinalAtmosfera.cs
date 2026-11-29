@@ -49,6 +49,7 @@ namespace SlimeHunter.EditorTools
             Zones(root);
             AmbientParticles(root);
             PlayerCameraPost();
+            Sound();
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
@@ -91,9 +92,9 @@ namespace SlimeHunter.EditorTools
                     m.SetFloat("_WindStrength", FoliageMats.Contains(name) ? (name.Contains("Junco") ? 0.25f : 0.12f) : 0f);
                     nToon++;
                 }
-                else if (m.shader == toon)
+                else if (m.shader == toon && FoliageMats.Contains(name))
                 {
-                    m.SetFloat("_WindStrength", FoliageMats.Contains(name) ? (name.Contains("Junco") ? 0.25f : 0.12f) : 0f);
+                    m.SetFloat("_WindStrength", name.Contains("Junco") ? 0.25f : 0.12f); // os M_Deco_* têm vento próprio
                 }
                 EditorUtility.SetDirty(m);
             }
@@ -238,6 +239,45 @@ namespace SlimeHunter.EditorTools
                 new Color(0.62f, 0.78f, 0.9f), 0.018f, new Color(0.6f, 0.78f, 0.95f), new Color(0.45f, 0.6f, 0.7f), new Color(0.2f, 0.3f, 0.35f), new Color(0.92f, 0.96f, 1f), 1.15f);
             Zone(g, "Clima - Sala do Rei", false, new Vector3(-34f, -33f, -5f), new Vector3(44f, 18f, 44f),
                 new Color(0.18f, 0.08f, 0.22f), 0.028f, new Color(0.45f, 0.3f, 0.55f), new Color(0.32f, 0.2f, 0.38f), new Color(0.1f, 0.05f, 0.12f), new Color(0.8f, 0.6f, 1f), 0.35f);
+        }
+
+        /// <summary>Música e som de ambiente de cada zona (pelo nome) + música do final + som do jogador.</summary>
+        public static void Sound()
+        {
+            var map = new System.Collections.Generic.Dictionary<string, (Audio.MusicTrack, Audio.Ambience)>
+            {
+                { "Clima - Hub (padrao)", (Audio.MusicTrack.Hub, Audio.Ambience.Wind) },
+                { "Clima - Titulo", (Audio.MusicTrack.Title, Audio.Ambience.Wind) },
+                { "Clima - Caverna do Tutorial", (Audio.MusicTrack.Cave, Audio.Ambience.Cave) },
+                { "Clima - Bosque", (Audio.MusicTrack.Forest, Audio.Ambience.Forest) },
+                { "Clima - Ruinas", (Audio.MusicTrack.Ruins, Audio.Ambience.Wind) },
+                { "Clima - Camara Subterranea", (Audio.MusicTrack.Cave, Audio.Ambience.Cave) },
+                { "Clima - Lago", (Audio.MusicTrack.Lake, Audio.Ambience.Water) },
+                { "Clima - Sala do Rei", (Audio.MusicTrack.Cave, Audio.Ambience.Cave) },
+            };
+            foreach (var z in Object.FindObjectsByType<AtmosphereZone>(FindObjectsInactive.Include))
+            {
+                if (!map.TryGetValue(z.name, out var s)) continue;
+                var so = new SerializedObject(z);
+                so.FindProperty("music").intValue = (int)s.Item1;
+                so.FindProperty("ambience").intValue = (int)s.Item2;
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
+            foreach (var c in Object.FindObjectsByType<Story.Cutscene>(FindObjectsInactive.Include))
+            {
+                if (!c.name.StartsWith("Final")) continue;
+                var so = new SerializedObject(c);
+                so.FindProperty("music").intValue = (int)Audio.MusicTrack.Ending;
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
+            string path = PlayerSetup.PrefabDir + "/Player.prefab";
+            var root = PrefabUtility.LoadPrefabContents(path);
+            try
+            {
+                if (root.GetComponent<Player.PlayerAudio>() == null) root.AddComponent<Player.PlayerAudio>();
+                PrefabUtility.SaveAsPrefabAsset(root, path);
+            }
+            finally { PrefabUtility.UnloadPrefabContents(root); }
         }
 
         static void Zone(Transform p, string name, bool isDefault, Vector3 center, Vector3 size, Color fog, float density,
