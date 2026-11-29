@@ -124,6 +124,8 @@ namespace SlimeHunter.EditorTools
             AddLight(p, "Luz do Letreiro", T + new Vector3(0f, 6f, 6f), new Color(0.6f, 1f, 0.5f), 4f, 14f);
             AddLight(p, "Luz da Clareira", T + new Vector3(0f, 8f, -2f), new Color(1f, 0.9f, 0.75f), 3f, 26f);
 
+            ControlsBoard(p, T + new Vector3(-8.5f, 0f, -3.5f), T + new Vector3(0f, 0f, -8f));
+
             var tutorialSpawn = GameObject.Find(FlorestaFinalTutorial.SpawnName);
             Egg(p, "Ovo Novo Jogo", T + new Vector3(-5f, 0f, 3.5f), TitleEgg.Choice.NewGame, "Novo Jogo", new Color(0.4f, 1f, 0.45f), tutorialSpawn != null ? tutorialSpawn.transform : null);
             Egg(p, "Ovo Continuar", T + new Vector3(0f, 0f, 5f), TitleEgg.Choice.Continue, "Continuar", new Color(0.35f, 0.75f, 1f), null);
@@ -167,6 +169,37 @@ namespace SlimeHunter.EditorTools
             so.FindProperty("color").colorValue = color;
             so.FindProperty("text").stringValue = label;
             so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        /// <summary>Placa de madeira com os controles (substitui o texto de controles que ficava na tela).</summary>
+        static void ControlsBoard(Transform p, Vector3 pos, Vector3 viewer)
+        {
+            Vector3 away = pos - viewer; away.y = 0f;
+            var rot = Quaternion.LookRotation(away.normalized);
+            var root = new GameObject("Placa de Controles");
+            root.transform.SetParent(p, false);
+            root.transform.SetPositionAndRotation(pos, rot);
+            var wood = Mat("M_FF_Madeira", new Color(0.42f, 0.28f, 0.18f));
+            var dark = Mat("M_FF_MadeiraEscura", new Color(0.22f, 0.15f, 0.1f));
+            foreach (float x in new[] { -1.6f, 1.6f })
+            {
+                var post = Cube(p, "Poste", pos + rot * new Vector3(x, 1f, 0.05f), new Vector3(0.2f, 2f, 0.2f), wood);
+                post.transform.SetParent(root.transform, true);
+            }
+            var board = Cube(p, "Tabua", pos + rot * new Vector3(0f, 2.05f, 0.1f), new Vector3(3.8f, 2.1f, 0.12f), dark);
+            board.transform.rotation = rot;
+            board.transform.SetParent(root.transform, true);
+            var text = Text(root.transform, "Controles", pos + rot * new Vector3(0f, 2.05f, -0.02f),
+                "CONTROLES\n" +
+                "WASD  andar aos saltinhos\n" +
+                "Espaço  pular (2x no ar)\n" +
+                "Shift  dash\n" +
+                "Clique  tiro rápido\n" +
+                "Segurar/soltar  tiro carregado\n" +
+                "E  absorver (em cima da poça)\n" +
+                "Ctrl / C  impacto (no ar)\n" +
+                "F  interagir", 56, 0.03f, new Color(1f, 0.95f, 0.8f));
+            text.transform.rotation = rot;
         }
 
         static void Mushroom(Transform p, Vector3 pos, float s, int i)

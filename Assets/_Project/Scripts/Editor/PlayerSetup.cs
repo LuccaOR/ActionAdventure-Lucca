@@ -133,7 +133,7 @@ namespace SlimeHunter.EditorTools
             SetRef(root.AddComponent<PlayerInteractor>(), "aimCamera", cam);
             root.AddComponent<PlayerInventory>();
             root.AddComponent<PlayerController>();
-            root.AddComponent<PlayerHUD>();
+            HudSetup.Setup(root);
             CinemachineSetup.Setup(root);
 
             return Save(root, "Player");

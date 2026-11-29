@@ -673,7 +673,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SlimeHunter.Player.PlayerHUD
   showHud: 1
-  showControls: 1
+  gooMaterial: {fileID: 2100000, guid: 316438e36616398419e46b4877900869, type: 2}
+  glowMaterial: {fileID: 2100000, guid: 97a0f8b9e4f5cd84ead236ec4756f8b6, type: 2}
+  shadeMaterial: {fileID: 2100000, guid: e8212d428ff5bff4d8f307140d8dadd1, type: 2}
+  bodyAnchor: {x: -0.6, y: -0.39, z: 0.62}
+  keysAnchor: {x: 0.56, y: -0.39, z: 0.62}
+  coreSpacing: 0.075
 --- !u!114 &2364058658325612799
 MonoBehaviour:
   m_ObjectHideFlags: 0
